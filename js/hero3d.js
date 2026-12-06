@@ -232,9 +232,9 @@ export async function mountHero(gl, ov, o = {}) {
   let W = 1, H = 1, odpr = 1;
   const resize = () => {
     W = gl.clientWidth || 1; H = gl.clientHeight || 1;
-    // DPR: cap at 2 on mobile (sharp on 3x phones without rendering the full 3x),
-    // 1.6 on desktop. Below 1.5 the scene looks pixelated on high-density screens.
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6)); renderer.setSize(W, H, false);
+    // DPR: cap at 2.5 on mobile so the module/belt stay crisp on 3x phones, 1.6 on
+    // desktop. (At 1.5 or below the scene looked pixelated on high-density screens.)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, W < 760 ? 2.5 : 1.6)); renderer.setSize(W, H, false);
     odpr = Math.min(2, window.devicePixelRatio || 1); ov.width = Math.round(W * odpr); ov.height = Math.round(H * odpr);
     const asp = W / H, wide = W > 900, portrait = W <= 760 || asp < 1.05;
     // Camera distance/target derived from the aspect ratio so the module and the
@@ -245,8 +245,10 @@ export async function mountHero(gl, ov, o = {}) {
       dist = 6.2 * Math.max(1, Math.min(1.3, 1180 / W));
       tgt = new T.Vector3(-0.05, .42, .05); shift = -.38; dir = new T.Vector3(-.62, .36, .7);
     } else if (portrait) {
-      dist = Math.min(14, 7.0 * Math.max(1.0, 1.06 / asp));
-      tgt = new T.Vector3(0, .58, 0); shift = 0; dir = new T.Vector3(-.32, .40, .95);
+      // tighter, more head-on framing so the module reads big and crisp (closer to
+      // desktop) while the scan line + a stretch of belt stay fully in frame
+      dist = Math.min(12, 5.7 * Math.max(1.0, 1.04 / asp));
+      tgt = new T.Vector3(.05, .74, 0); shift = 0; dir = new T.Vector3(-.3, .36, .98);
     } else {
       dist = Math.min(13, 6.2 * Math.max(1.15, 1.35 / asp));
       tgt = new T.Vector3(.25, .1, .05); shift = 0; dir = new T.Vector3(-.62, .36, .7);

@@ -357,15 +357,16 @@ section[id], header[id] { scroll-margin-top: 80px; }
   /* ---- Hardware / chip section: static, pre-separated, tappable cards ---- */
   #hardware { height: auto !important; }
   #hwSticky { position: relative !important; top: 0 !important; height: auto !important; display: block !important;
-    padding: clamp(56px,9vw,88px) clamp(20px,5vw,40px) !important; }
+    padding: clamp(80px,14vw,120px) clamp(20px,5vw,40px) clamp(40px,8vw,64px) !important; }
   #hwSticky > div { grid-template-columns: 1fr !important; gap: 8px !important; }
-  /* separated module, fixed size, shown above the cards. The separation (--p) is
-     kept modest so the whole stack fits inside the box and never clips/bleeds. */
-  .exploded { order: -1; height: 300px !important; min-height: 0 !important; margin: 0 auto 4px !important;
-    perspective: 1000px !important; overflow: hidden !important; }
+  /* separated module shown above the cards — full separation (NOT clipped). The
+     box is tall and the stack is nudged down so its upward-projecting layers stay
+     inside it, clearing the section above and the cards below. */
+  .exploded { order: -1; height: 380px !important; min-height: 0 !important; margin: 16px auto 8px !important;
+    perspective: 1100px !important; overflow: visible !important; }
   .exploded > div:first-child, .exploded-callout { display: none !important; }
-  .exploded-stack { --p: 0.3 !important; width: 158px !important; height: 158px !important;
-    transform: translateY(4%) rotateX(56deg) rotateZ(-38deg) !important; }
+  .exploded-stack { --p: 0.6 !important; width: 168px !important; height: 168px !important;
+    transform: translateY(16%) rotateX(56deg) rotateZ(-38deg) !important; }
   .hw-layer span { display: none !important; }                     /* no floating labels on mobile */
   .hw-layer::before { content: '0' attr(data-comp); position: absolute; top: 5px; left: 5px; z-index: 3;
     font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: .08em; color: #EEF1F5;
