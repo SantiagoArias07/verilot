@@ -13,9 +13,11 @@ export async function mountHero(gl, ov, o = {}) {
   const AMB = '#F59E0B', RED = '#EF4444';
   // Mobile gets a lighter pipeline: no shadow maps (biggest GPU/CPU saving) and a
   // capped DPR in resize(). The flake count is also reduced further below.
+  // Antialias stays ON everywhere — without it the edges look jagged/pixelated on
+  // high-DPR phones, which is exactly what we're fixing.
   const isMobile = (gl.clientWidth || window.innerWidth || 1200) < 768;
 
-  const renderer = new T.WebGLRenderer({ canvas: gl, antialias: !isMobile, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -230,8 +232,9 @@ export async function mountHero(gl, ov, o = {}) {
   let W = 1, H = 1, odpr = 1;
   const resize = () => {
     W = gl.clientWidth || 1; H = gl.clientHeight || 1;
-    // DPR capped at 1.5 on mobile (perf), 1.6 on desktop.
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, W < 760 ? 1.5 : 1.6)); renderer.setSize(W, H, false);
+    // DPR: cap at 2 on mobile (sharp on 3x phones without rendering the full 3x),
+    // 1.6 on desktop. Below 1.5 the scene looks pixelated on high-density screens.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, W < 760 ? 2 : 1.6)); renderer.setSize(W, H, false);
     odpr = Math.min(2, window.devicePixelRatio || 1); ov.width = Math.round(W * odpr); ov.height = Math.round(H * odpr);
     const asp = W / H, wide = W > 900, portrait = W <= 760 || asp < 1.05;
     // Camera distance/target derived from the aspect ratio so the module and the
@@ -266,9 +269,9 @@ export async function mountHero(gl, ov, o = {}) {
     octx.setTransform(odpr, 0, 0, odpr, 0, 0); octx.clearRect(0, 0, W, H);
     octx.font = '500 11px "Geist Mono", ui-monospace, monospace'; octx.textBaseline = 'middle';
     const MARGIN = 14, lk = Math.min(1, dt * 12); // lerp factor toward locked target
-    let shown = 0;
+    let shown = 0; const maxChips = W < 760 ? 1 : 2; // one chip on narrow screens so labels never overlap
     for (const c of C) {
-      const d = c.x - BX; if (d < -.02 || d > 2.4 || shown >= 2) continue; shown++;
+      const d = c.x - BX; if (d < -.02 || d > 2.4 || shown >= maxChips) continue; shown++;
       const a = Math.min(1, (d + .02) / .12) * Math.min(1, (2.4 - d) / .4);
       const [sx, sy] = toScreen(P.set(c.x, .01, c.z));
       const [qx] = toScreen(Q.set(c.x, .01, c.z + .07));
