@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   haversineKm, gradeToNum, trucksNeeded, freight, hardFilter, scoreLot, rankLots,
-  WEIGHTS, FREIGHT_CONFIG,
+  buildCombinedOrder, WEIGHTS, FREIGHT_CONFIG,
 } from '../js/match.js';
 import { LOTS, CITIES_BY_ID } from '../js/exchange-data.js';
 
@@ -61,7 +61,8 @@ test('hardFilter: passes a compliant lot, flags each violated constraint', () =>
   assert.deepEqual(hardFilter(lot({ grade: 'C' }), spec({ minGrade: 'B' })).reasons, ['grade']);
   assert.deepEqual(hardFilter(lot({ pvcPpm: 999 }), spec()).reasons, ['pvc']);
   assert.deepEqual(hardFilter(lot({ moisturePct: 9 }), spec()).reasons, ['moisture']);
-  assert.deepEqual(hardFilter(lot({ pricePerTon: 5000 }), spec()).reasons, ['price']);
+  // price is NOT a hard-filter reason anymore — it's a DELIVERED-price cap applied in rankLots
+  assert.deepEqual(hardFilter(lot({ pricePerTon: 5000 }), spec()), { pass: true, reasons: [] });
   assert.deepEqual(hardFilter(lot({ tons: 0 }), spec()).reasons, ['availability']);
   assert.equal(hardFilter(lot({ polymer: 'PP', grade: 'C' }), spec()).reasons.length, 2);
 });
@@ -128,4 +129,38 @@ test('rankLots: minGrade A excludes B and C lots', () => {
 
 test('rankLots: unknown delivery city throws', () => {
   assert.throws(() => rankLots(LOTS, spec({ cityId: 'nowhere' }), CITIES_BY_ID), /unknown delivery city/);
+});
+
+test('rankLots: caps on DELIVERED price, not the gate price', () => {
+  const coords = { mty: CITIES.mty, hou: CITIES.hou };
+  // gate price 980 is under the 1000 cap, but ~75/t freight pushes delivered over it
+  const dear = lot({ id: 'dear', cityId: 'mty', pricePerTon: 980 });
+  const { matches, rejected } = rankLots([dear], spec({ cityId: 'hou', maxPricePerTon: 1000 }), coords);
+  assert.equal(matches.length, 0, 'rejected on delivered price');
+  assert.deepEqual(rejected[0].reasons, ['delivered-price']);
+  // raise the cap above the landed cost and the same lot qualifies
+  const ok = rankLots([dear], spec({ cityId: 'hou', maxPricePerTon: 1200 }), coords);
+  assert.equal(ok.matches.length, 1);
+  assert.ok(ok.matches[0].landedPerTon <= 1200);
+});
+
+test('buildCombinedOrder: fills demand greedily from best-first matches, weighted avg delivered', () => {
+  const mk = (tons, landed, fr) => ({ lot: { tons }, landedPerTon: landed, freightPerTon: fr });
+  const matches = [mk(200, 1000, 50), mk(150, 1100, 60), mk(100, 1200, 70)];
+  const order = buildCombinedOrder(matches, spec({ tons: 300 }));
+  assert.equal(order.parts.length, 2, 'two lots cover 300t');
+  assert.equal(order.parts[0].tons, 200);
+  assert.equal(order.parts[1].tons, 100, 'second lot capped to remaining demand');
+  assert.equal(order.coveredTons, 300);
+  assert.equal(order.coveragePct, 100);
+  assert.ok(order.complete);
+  assert.ok(Math.abs(order.avgDeliveredPerTon - (200 * 1000 + 100 * 1100) / 300) < 1e-9);
+});
+
+test('buildCombinedOrder: partial coverage when supply is short', () => {
+  const mk = (tons, landed, fr) => ({ lot: { tons }, landedPerTon: landed, freightPerTon: fr });
+  const order = buildCombinedOrder([mk(80, 1000, 50), mk(60, 1100, 60)], spec({ tons: 300 }));
+  assert.equal(order.coveredTons, 140);
+  assert.equal(order.complete, false);
+  assert.ok(order.coveragePct < 100);
 });

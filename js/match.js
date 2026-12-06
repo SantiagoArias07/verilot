@@ -61,14 +61,17 @@ export function freight(lot, spec, sellerCity, buyerCity, cfg = FREIGHT_CONFIG) 
   return { qty, km, ratePerTonKm, total, perTon, trucks: trucksNeeded(qty, cfg) };
 }
 
-// Hard constraints the buyer set. A lot either qualifies or it doesn't.
+// Hard constraints that don't depend on freight/geography. A lot either
+// qualifies or it doesn't. The price cap is intentionally NOT checked here:
+// buyers set a MAX DELIVERED price (list + freight to their city), which needs
+// the seller/buyer coordinates — so it's enforced in `rankLots` once the landed
+// cost is known (reason code `delivered-price`).
 export function hardFilter(lot, spec) {
   const reasons = [];
   if (lot.polymer !== spec.polymer) reasons.push('polymer');
   if (gradeToNum(lot.grade) < gradeToNum(spec.minGrade)) reasons.push('grade');
   if (lot.pvcPpm > spec.maxPvcPpm) reasons.push('pvc');
   if (lot.moisturePct > spec.maxMoisturePct) reasons.push('moisture');
-  if (lot.pricePerTon > spec.maxPricePerTon) reasons.push('price');
   if (!(lot.tons > 0)) reasons.push('availability'); // sold-out / zero-qty lots can't fill an order
   return { pass: reasons.length === 0, reasons };
 }
@@ -111,8 +114,10 @@ export function scoreLot(lot, spec, sellerCity, buyerCity, cfg = FREIGHT_CONFIG)
   };
 }
 
-// Full pipeline: hard filter → score → rank. `citiesById` maps city id → City.
-// Returns { matches, rejected }. `matches` is sorted best-first.
+// Full pipeline: hard filter → freight → delivered-price cap → score → rank.
+// `citiesById` maps city id → City. The buyer's `maxPricePerTon` is a cap on the
+// DELIVERED (landed) price, so a lot cheap at the gate can still be rejected once
+// freight is added. Returns { matches, rejected }; `matches` is sorted best-first.
 export function rankLots(lots, spec, citiesById, cfg = FREIGHT_CONFIG) {
   const buyerCity = citiesById[spec.cityId];
   if (!buyerCity) throw new Error(`unknown delivery city: ${spec.cityId}`);
@@ -124,8 +129,44 @@ export function rankLots(lots, spec, citiesById, cfg = FREIGHT_CONFIG) {
     const hf = hardFilter(lot, spec);
     if (!hf.pass) { rejected.push({ lot, reasons: hf.reasons }); continue; }
     const s = scoreLot(lot, spec, sellerCity, buyerCity, cfg);
+    if (s.landedPerTon > spec.maxPricePerTon) {
+      rejected.push({ lot, reasons: ['delivered-price'] });
+      continue;
+    }
     matches.push({ lot, sellerCity, ...s });
   }
   matches.sort((a, b) => b.total - a.total);
   return { matches, rejected };
+}
+
+// Combined order: when no single lot covers the full tonnage, fill the demand
+// greedily from the best-ranked qualifying lots (matches must already be sorted
+// best-first, e.g. from rankLots). Each lot contributes up to its availability.
+// Returns the parts, how much of the demand is covered, and the tonnage-weighted
+// average delivered price across the taken tons — the figure the buyer actually pays.
+export function buildCombinedOrder(matches, spec) {
+  const need = Math.max(0, spec.tons);
+  let remaining = need;
+  const parts = [];
+  for (const m of matches) {
+    if (remaining <= 0) break;
+    const take = Math.min(m.lot.tons, remaining);
+    if (take <= 0) continue;
+    parts.push({ match: m, tons: take });
+    remaining -= take;
+  }
+  const coveredTons = need - Math.max(0, remaining);
+  const coveragePct = need > 0 ? Math.min(100, Math.round((coveredTons / need) * 100)) : 0;
+  let weightedPrice = 0, takenTons = 0, freightTotal = 0;
+  for (const p of parts) {
+    weightedPrice += p.match.landedPerTon * p.tons;
+    freightTotal += p.match.freightPerTon * p.tons;
+    takenTons += p.tons;
+  }
+  const avgDeliveredPerTon = takenTons > 0 ? weightedPrice / takenTons : 0;
+  return {
+    parts, need, coveredTons, coveragePct,
+    avgDeliveredPerTon, freightTotal,
+    complete: remaining <= 0,
+  };
 }

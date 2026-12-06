@@ -11,13 +11,16 @@ export async function mountHero(gl, ov, o = {}) {
   const acc = new T.Color(o.accent || '#00E5FF');
   let speed = o.speed ?? 1;
   const AMB = '#F59E0B', RED = '#EF4444';
+  // Mobile gets a lighter pipeline: no shadow maps (biggest GPU/CPU saving) and a
+  // capped DPR in resize(). The flake count is also reduced further below.
+  const isMobile = (gl.clientWidth || window.innerWidth || 1200) < 768;
 
-  const renderer = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = new T.WebGLRenderer({ canvas: gl, antialias: !isMobile, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !isMobile;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
 
   const scene = new T.Scene();
@@ -96,10 +99,17 @@ export async function mountHero(gl, ov, o = {}) {
   // broad AO pool under the module footprint
   const footAO = new T.Mesh(new T.PlaneGeometry(2.4, 2.0), aoMat()); footAO.material.opacity = .7; footAO.rotation.x = -Math.PI / 2; footAO.position.set(0, -.884, 0); footAO.renderOrder = 1; scene.add(footAO);
 
-  // gantry
-  for (const z of [-.88, .88]) { const p = new T.Mesh(new T.BoxGeometry(.08, 2.32, .08), coat); p.position.set(0, .26, z); p.castShadow = true; scene.add(p); }
-  const beam = new T.Mesh(new T.BoxGeometry(.12, .1, 1.86), coat); beam.position.set(0, 1.42, 0); beam.castShadow = true; scene.add(beam);
-  for (const z of [-.5, .5]) { const h = new T.Mesh(new T.BoxGeometry(.05, .14, .05), alu); h.position.set(0, 1.31, z); scene.add(h); }
+  // gantry — far-side CANTILEVER. The camera sits on the +z side, so both legs
+  // are planted on the far (-z) edge, outside the belt, and an arm reaches over
+  // the belt to carry the module. Nothing stands between the lens and the laser
+  // line / scan zone, so the scanning surface reads cleanly.
+  for (const x of [-.52, .52]) { const p = new T.Mesh(new T.BoxGeometry(.08, 2.34, .08), coat); p.position.set(x, .27, -.95); p.castShadow = true; scene.add(p); }
+  const backBeam = new T.Mesh(new T.BoxGeometry(1.16, .1, .09), coat); backBeam.position.set(0, 1.4, -.95); backBeam.castShadow = true; scene.add(backBeam);
+  const arm = new T.Mesh(new T.BoxGeometry(.12, .1, 1.02), coat); arm.position.set(0, 1.42, -.45); arm.castShadow = true; scene.add(arm);
+  // short feet pads at the base of each far leg
+  for (const x of [-.52, .52]) { const f = new T.Mesh(new T.BoxGeometry(.2, .05, .2), alu); f.position.set(x, -.875, -.95); scene.add(f); }
+  // hangers drop from the arm onto the module (both on the far half, out of view)
+  for (const z of [-.52, -.16]) { const h = new T.Mesh(new T.BoxGeometry(.05, .14, .05), alu); h.position.set(0, 1.31, z); scene.add(h); }
 
   // NÜDO M1 housing
   const mod = new T.Group(); mod.position.set(0, 1.0, 0); scene.add(mod);
@@ -188,7 +198,7 @@ export async function mountHero(gl, ov, o = {}) {
   // flakes
   const fs = new T.Shape(); for (let i = 0, N = 7; i < N; i++) { const a = i / N * Math.PI * 2 + (Math.random() - .5) * .5, r = .6 + Math.random() * .4; i ? fs.lineTo(Math.cos(a) * r, Math.sin(a) * r) : fs.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
   const fg = new T.ShapeGeometry(fs); fg.rotateX(-Math.PI / 2);
-  const NF = ((gl.clientWidth || window.innerWidth || 1200) < 760) ? 700 : 1800;
+  const NF = isMobile ? 520 : 1800;
   const petMat = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .4, roughness: .08, metalness: 0, clearcoat: 1, clearcoatRoughness: .05, ior: 1.57, envMapIntensity: 1.25, side: T.DoubleSide, depthWrite: false });
   const pet = new T.InstancedMesh(fg, petMat, NF); pet.instanceMatrix.setUsage(T.DynamicDrawUsage); pet.receiveShadow = true; pet.frustumCulled = false; scene.add(pet);
   const tints = [[.62, .74, .8], [.56, .7, .82], [.62, .76, .72], [.7, .74, .78]];
@@ -220,20 +230,35 @@ export async function mountHero(gl, ov, o = {}) {
   let W = 1, H = 1, odpr = 1;
   const resize = () => {
     W = gl.clientWidth || 1; H = gl.clientHeight || 1;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, W < 760 ? 1.2 : 1.6)); renderer.setSize(W, H, false);
+    // DPR capped at 1.5 on mobile (perf), 1.6 on desktop.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, W < 760 ? 1.5 : 1.6)); renderer.setSize(W, H, false);
     odpr = Math.min(2, window.devicePixelRatio || 1); ov.width = Math.round(W * odpr); ov.height = Math.round(H * odpr);
-    const wide = W > 900, asp = W / H;
-    const dist = wide ? 6.2 * Math.max(1, Math.min(1.3, 1180 / W)) : Math.min(13, 6.2 * Math.max(1.15, 1.35 / asp));
-    const tgt = new T.Vector3(wide ? -0.05 : .25, wide ? .42 : .1, .05), dir = new T.Vector3(-.62, .36, .7).normalize();
+    const asp = W / H, wide = W > 900, portrait = W <= 760 || asp < 1.05;
+    // Camera distance/target derived from the aspect ratio so the module and the
+    // scan line stay centred and complete in every frame — including a tall phone
+    // block in portrait, where we use a more head-on, less oblique angle.
+    let dist, tgt, shift, dir;
+    if (wide) {
+      dist = 6.2 * Math.max(1, Math.min(1.3, 1180 / W));
+      tgt = new T.Vector3(-0.05, .42, .05); shift = -.38; dir = new T.Vector3(-.62, .36, .7);
+    } else if (portrait) {
+      dist = Math.min(14, 7.0 * Math.max(1.0, 1.06 / asp));
+      tgt = new T.Vector3(0, .58, 0); shift = 0; dir = new T.Vector3(-.32, .40, .95);
+    } else {
+      dist = Math.min(13, 6.2 * Math.max(1.15, 1.35 / asp));
+      tgt = new T.Vector3(.25, .1, .05); shift = 0; dir = new T.Vector3(-.62, .36, .7);
+    }
+    dir.normalize();
     camera.position.copy(tgt).addScaledVector(dir, dist); camera.lookAt(tgt);
     scene.fog.near = dist + .8; scene.fog.far = dist + 7.5;
     camera.aspect = asp; camera.updateProjectionMatrix();
-    // gentle horizontal lens shift: frames the belt on a clean diagonal and keeps
-    // a safe right margin so the CV callouts never kiss the viewport edge.
-    camera.projectionMatrix.elements[8] = wide ? -.38 : 0;
+    // gentle horizontal lens shift on wide screens (clean diagonal + safe margin
+    // for the CV callouts); centred on narrow/portrait blocks.
+    camera.projectionMatrix.elements[8] = shift;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   };
   const ro = new ResizeObserver(resize); ro.observe(gl); resize();
+  addEventListener('orientationchange', () => setTimeout(resize, 120));
 
   const P = new T.Vector3(), Q = new T.Vector3();
   const toScreen = (v) => { v.project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
@@ -289,6 +314,8 @@ export async function mountHero(gl, ov, o = {}) {
   };
   const frame = (t) => {
     if (!alive) return; raf = requestAnimationFrame(frame);
+    // pause the loop when the tab is hidden or the hero has scrolled off-screen
+    if (document.hidden) { last = 0; return; }
     const r = ov.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight) { last = 0; return; }
     if (t - lastRender < FRAME_MS) return; lastRender = t;
     const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;

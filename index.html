@@ -51,11 +51,13 @@
 </nav>
 
 <header id="top" data-screen-label="01 Hero" style="position:relative; height:calc(100vh - 66px); min-height:660px; overflow:hidden; background:radial-gradient(ellipse 60% 70% at 66% 70%, #10141B 0%, #08090C 70%); border-bottom:1px solid #1E222B;">
-  <div id="heroPoster" aria-hidden="true"></div>
-  <canvas id="heroGL" style="position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity .9s ease;"></canvas>
-  <canvas id="heroOverlay" style="position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; opacity:0; transition:opacity .9s ease .1s;"></canvas>
-  <div style="position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, rgba(8,9,12,0.97) 0%, rgba(8,9,12,0.9) 42%, rgba(8,9,12,0.35) 58%, rgba(8,9,12,0) 72%), linear-gradient(0deg, rgba(8,9,12,0.9) 0%, rgba(8,9,12,0) 26%), linear-gradient(180deg, rgba(8,9,12,0.7) 0%, rgba(8,9,12,0) 22%);"></div>
-  <div aria-hidden="true" style="position:absolute; top:16px; right:clamp(16px,4vw,48px); z-index:4; font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:0.14em; color:#6B7280; border:1px solid #1E222B; background:rgba(17,19,24,0.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:5px 10px; border-radius:999px;">ILLUSTRATIVE TELEMETRY</div>
+  <div class="hero-visual">
+    <div id="heroPoster" aria-hidden="true"></div>
+    <canvas id="heroGL" style="position:absolute; inset:0; width:100%; height:100%; display:block; opacity:0; transition:opacity .9s ease;"></canvas>
+    <canvas id="heroOverlay" style="position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; opacity:0; transition:opacity .9s ease .1s;"></canvas>
+    <div class="hero-grad" style="position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, rgba(8,9,12,0.97) 0%, rgba(8,9,12,0.9) 42%, rgba(8,9,12,0.35) 58%, rgba(8,9,12,0) 72%), linear-gradient(0deg, rgba(8,9,12,0.9) 0%, rgba(8,9,12,0) 26%), linear-gradient(180deg, rgba(8,9,12,0.7) 0%, rgba(8,9,12,0) 22%);"></div>
+    <div aria-hidden="true" style="position:absolute; top:16px; right:clamp(16px,4vw,48px); z-index:4; font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:0.14em; color:#6B7280; border:1px solid #1E222B; background:rgba(17,19,24,0.55); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:5px 10px; border-radius:999px;">ILLUSTRATIVE TELEMETRY</div>
+  </div>
   <div class="hero-stage" style="position:relative; height:100%; max-width:1240px; margin:0 auto; padding:0 clamp(20px,5vw,64px) 120px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; gap:28px;">
     <div class="hero-rise" style="align-self:flex-start; display:flex; align-items:center; gap:10px; padding:7px 12px; border:1px solid #1E222B; border-radius:999px; background:rgba(17,19,24,0.7); backdrop-filter:blur(8px); font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.14em; color:#C5CBD3;">
       <span style="width:6px; height:6px; border-radius:50%; background:var(--acc,#00E5FF); box-shadow:0 0 10px var(--acc,#00E5FF);"></span>OPTICAL QUALITY INFRASTRUCTURE · REAL-TIME BATCH CERTIFICATION
@@ -484,6 +486,28 @@
           <span style="font-size:16px; color:#9BA3AF;"><span id="recY">$187,200</span> per year · <span id="recT">$78</span> per ton</span>
         </div>
         <p style="margin:0; font-size:13.5px; line-height:1.55; color:#8B93A1; border-top:1px solid #1E222B; padding-top:18px; text-wrap:pretty;">Illustrative estimate based on your inputs—not a quote. Subscription pricing is set during onboarding so recovered margin is a multiple of what you pay.</p>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; max-width:720px;">
+      <div style="font-family:'Geist Mono',monospace; font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:var(--acc,#00E5FF);">How NÜDO makes money</div>
+      <p style="margin:0; font-size:16px; line-height:1.55; color:#9BA3AF;">Two clean revenue lines, no hidden margin. Exact pricing is set after the pilot.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px;">
+      <div style="padding:28px; border:1px solid #1E222B; border-radius:18px; background:#111318; display:flex; flex-direction:column; gap:14px;">
+        <span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.12em; color:var(--acc,#00E5FF); text-transform:uppercase;">Sellers</span>
+        <span style="font-size:17px; font-weight:500; letter-spacing:-0.01em;">Module subscription</span>
+        <p style="margin:0; font-size:14.5px; line-height:1.55; color:#AEB5C0;">Sellers pay a module subscription (Hitch, Bowline or Figure-Eight). The module is installed with <b style="font-weight:500; color:#EEF1F5;">no upfront cost</b>.</p>
+      </div>
+      <div style="padding:28px; border:1px solid #1E222B; border-radius:18px; background:#111318; display:flex; flex-direction:column; gap:14px;">
+        <span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.12em; color:var(--acc,#00E5FF); text-transform:uppercase;">Buyers</span>
+        <span style="font-size:17px; font-weight:500; letter-spacing:-0.01em;">Transparent per-ton fee</span>
+        <p style="margin:0; font-size:14.5px; line-height:1.55; color:#AEB5C0;">Buyers pay a transparent per-ton fee on Exchange orders, <b style="font-weight:500; color:#EEF1F5;">shown on every quote</b>.</p>
+      </div>
+      <div style="padding:28px; border:1px solid #1E222B; border-radius:18px; background:#111318; display:flex; flex-direction:column; gap:14px;">
+        <span style="font-family:'Geist Mono',monospace; font-size:11px; letter-spacing:0.12em; color:var(--acc,#00E5FF); text-transform:uppercase;">We never own the material</span>
+        <span style="font-size:17px; font-weight:500; letter-spacing:-0.01em;">No inventory, no markup</span>
+        <p style="margin:0; font-size:14.5px; line-height:1.55; color:#AEB5C0;">NÜDO never buys, holds or marks up material. Planned for the Exchange launch: payment held by a licensed payments partner until delivery is confirmed, and freight through licensed carriers.</p>
       </div>
     </div>
 

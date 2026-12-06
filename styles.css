@@ -112,19 +112,46 @@ section[id], header[id] { scroll-margin-top: 80px; }
   filter: blur(1px); opacity: .5;
   box-shadow: 0 0 24px rgba(0,229,255,0.5);
 }
+.hero-visual { position: absolute; inset: 0; z-index: 0; }
 .hero-ready #heroPoster { opacity: 0; }
 .hero-ready #heroGL, .hero-ready #heroOverlay { opacity: 1 !important; }
 
-/* Mobile: show a static render of the 3D scene instead of running WebGL (perf). */
-@media (max-width: 760px) {
+/* ---- Mobile hero: canvas as its own block BELOW the text, 2x2 telemetry ---- */
+@media (max-width: 768px) {
+  #top {
+    height: auto !important; min-height: 0 !important; overflow: visible !important;
+    display: flex !important; flex-direction: column;
+  }
+  .hero-visual {
+    position: relative; inset: auto; order: 2;
+    height: 58vh; min-height: 340px; max-height: 560px; width: 100%;
+    border-top: 1px solid #1E222B; border-bottom: 1px solid #1E222B;
+    background: radial-gradient(ellipse 80% 80% at 54% 60%, #10141B 0%, #08090C 72%);
+    overflow: hidden;
+  }
+  .hero-grad { display: none; }                      /* the block is self-contained; no text-protect wash */
   #heroPoster {
     background:
-      linear-gradient(90deg, rgba(8,9,12,0.97) 0%, rgba(8,9,12,0.84) 40%, rgba(8,9,12,0.3) 64%, rgba(8,9,12,0.12) 100%),
-      linear-gradient(0deg, rgba(8,9,12,0.92) 0%, rgba(8,9,12,0) 30%),
-      url('/assets/hero-poster.jpg') 64% 42% / cover no-repeat;
-    opacity: 1 !important;
+      radial-gradient(60% 70% at 52% 52%, rgba(0,229,255,0.08), transparent 70%),
+      url('/assets/hero-poster-mobile.webp') 50% 46% / cover no-repeat,
+      radial-gradient(ellipse 80% 80% at 54% 60%, #10141B 0%, #08090C 72%);
+    opacity: 1;
   }
   #heroPoster::after { display: none; }
+  .hero-stage {
+    order: 1; position: static !important; height: auto !important;
+    padding: clamp(28px,7vw,48px) clamp(20px,5vw,40px) clamp(28px,6vw,40px) !important;
+    gap: 20px !important;
+  }
+  .hero-hud {
+    order: 3; position: static !important; left: auto !important; right: auto !important; bottom: auto !important;
+    margin: 0 !important; border-radius: 0 !important; border-left: 0 !important; border-right: 0 !important;
+    display: grid !important; grid-template-columns: 1fr 1fr; flex-wrap: nowrap !important;
+  }
+  .hero-hud > div { flex: none !important; border-right: 1px solid #1E222B !important; border-top: 1px solid #1E222B; padding: 13px 16px !important; }
+  .hero-hud > div:nth-child(2n) { border-right: 0 !important; }
+  .hero-hud > div:nth-child(-n+2) { border-top: 0 !important; }
+  .hero-hud > div:last-child { grid-column: 1 / -1; }
 }
 
 /* entrance reveal (only when JS is active, to avoid FOUC) */
@@ -326,23 +353,32 @@ section[id], header[id] { scroll-margin-top: 80px; }
 @media (max-width: 860px) {
   .nav-links { display: none !important; }
 }
-@media (max-width: 760px) {
-  /* Hardware sticky section → stack text above the exploded view */
+@media (max-width: 768px) {
+  /* ---- Hardware / chip section: static, pre-separated, tappable cards ---- */
   #hardware { height: auto !important; }
-  #hwSticky { position: relative !important; top: 0 !important; height: auto !important; padding: clamp(64px,10vw,96px) clamp(20px,5vw,64px) !important; }
-  #hwSticky > div { grid-template-columns: 1fr !important; }
-  .exploded { height: 60vw !important; min-height: 320px; margin-top: 24px; }
-  .exploded-callout { bottom: 2%; }
-}
-@media (max-width: 640px) {
-  /* give the vertically-centered hero content room to clear the HUD bar */
-  .hero-stage { padding-bottom: 180px !important; }
+  #hwSticky { position: relative !important; top: 0 !important; height: auto !important; display: block !important;
+    padding: clamp(56px,9vw,88px) clamp(20px,5vw,40px) !important; }
+  #hwSticky > div { grid-template-columns: 1fr !important; gap: 8px !important; }
+  /* separated module, fixed size, shown above the cards */
+  .exploded { order: -1; height: 300px !important; min-height: 0 !important; margin: 0 auto 4px !important; perspective: 900px !important; }
+  .exploded > div:first-child, .exploded-callout { display: none !important; }
+  .exploded-stack { --p: 0.6 !important; width: 170px !important; height: 170px !important;
+    transform: translateY(8%) rotateX(56deg) rotateZ(-38deg) !important; }
+  .hw-layer span { display: none !important; }                     /* no floating labels on mobile */
+  .hw-layer::before { content: '0' attr(data-comp); position: absolute; top: 5px; left: 5px; z-index: 3;
+    font-family: 'Geist Mono', monospace; font-size: 10px; letter-spacing: .08em; color: #EEF1F5;
+    background: rgba(8,9,12,0.82); padding: 2px 5px; border-radius: 3px;
+    transform: rotateZ(38deg) rotateX(-56deg) translateZ(3px); transform-origin: top left; }
+  .exploded.has-active .hw-layer:not(.is-active) { opacity: .2 !important; }
+  /* 6 layers as a tappable column; comfortable 44px targets, two-line descriptions */
+  .hw-rows { margin-top: 18px !important; }
+  .hw-row { grid-template-columns: 30px 1fr !important; padding: 13px 10px !important; min-height: 44px;
+    align-items: center; border-radius: 10px; opacity: 1 !important; }
+  .hw-row > span:nth-child(4) { -webkit-line-clamp: 2 !important; line-clamp: 2 !important; }
+  .hw-row.is-active { background: rgba(0,229,255,0.1); box-shadow: inset 0 0 0 1px rgba(0,229,255,0.35); }
 }
 @media (max-width: 520px) {
-  /* let the HUD wrap two-up instead of one tall column */
   .hero-hud { font-size: 10.5px !important; }
-  .hero-hud > div { flex: 1 1 44% !important; border-right: 0 !important; border-top: 1px solid var(--line); padding: 11px 14px !important; }
-  .hero-hud > div:nth-child(-n+2) { border-top: 0; }
 }
 
 /* ============================================================
@@ -485,6 +521,18 @@ body.exchange .range-cyan::-moz-range-thumb { background:#fff; border:2px solid 
 .xc-card-cta-primary { background:linear-gradient(180deg,#0284C7,#0891B2); border-color:transparent; color:#fff; box-shadow:0 3px 10px rgba(2,132,199,0.25); }
 .xc-card-cta-primary:hover { background:linear-gradient(180deg,#0369A1,#0E7490); border-color:transparent; color:#fff; }
 @media (max-width:520px){ .xc-card-actions { flex-direction:column; } }
+.xc-combo { border-color:var(--xacc); box-shadow:0 0 0 1px rgba(2,132,199,0.25), var(--xshadow-md); background:linear-gradient(180deg, rgba(2,132,199,0.05), #fff 60%); }
+.xc-combo-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:flex-start; gap:12px; }
+.xc-combo-title { font-size:16px; font-weight:600; letter-spacing:-0.01em; color:var(--xink); }
+.xc-combo-sub { font-size:12.5px; line-height:1.4; color:var(--xmuted); margin-top:4px; }
+.xc-combo-rows { display:flex; flex-direction:column; border:1px solid var(--xline); border-radius:10px; overflow:hidden; }
+.xc-combo-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px 14px; align-items:center; padding:10px 13px; font-size:13px; border-bottom:1px solid var(--xline); }
+.xc-combo-row:last-child { border-bottom:0; }
+.xc-combo-city { font-weight:500; color:var(--xink); }
+.xc-combo-tons { font-family:'Geist Mono',monospace; font-size:12.5px; color:var(--xink); font-variant-numeric:tabular-nums; }
+.xc-combo-price { font-family:'Geist Mono',monospace; font-size:11.5px; color:var(--xmuted); white-space:nowrap; }
+.xc-protect { margin:4px 2px 0; font-size:12px; line-height:1.5; color:var(--xmuted); }
+@media (max-width:420px){ .xc-combo-row { grid-template-columns:1fr auto; } .xc-combo-price { grid-column:1 / -1; } }
 
 /* certificate & route drawer */
 .xc-drawer-root { position:fixed; inset:0; z-index:200; display:none; }
@@ -577,6 +625,17 @@ body.exchange .range-cyan::-moz-range-thumb { background:#fff; border:2px solid 
 @media (max-width:760px) {
   .xc-demo { grid-template-columns:1fr; }
   .xc-spec { position:static; }
+  /* Buyer spec collapses to a tap-to-open header so results are visible first */
+  .xc-spec-head { cursor:pointer; display:flex; align-items:center; justify-content:space-between; min-height:44px; }
+  .xc-spec-head::after { content:'▾'; color:var(--xacc); font-size:13px; transition:transform .2s; }
+  .xc-spec.xc-collapsed .xc-spec-head::after { transform:rotate(-90deg); }
+  .xc-spec.xc-collapsed > *:not(.xc-spec-head) { display:none; }
+  /* more compact lot cards */
+  .xc-card { padding:14px; gap:11px; }
+  .xc-metrics { padding:11px; gap:9px 8px; }
+  .xc-bars { gap:7px; }
+  /* detail drawer goes full-screen */
+  .xc-drawer { width:100vw; }
 }
 @media (max-width:480px) {
   .xc-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
