@@ -41,7 +41,7 @@
   </div>
 </nav>
 
-<div class="xc-workspace">
+<div class="xc-workspace" role="main">
   <!-- floating sidebar -->
   <aside class="xc-sidebar" aria-label="Exchange workspace">
     <div class="xc-side-badge"><i></i>Early-access demo</div>
@@ -67,7 +67,7 @@
       <div class="xc-view-head">
         <div>
           <div class="xc-view-title">Matching Engine</div>
-          <div class="xc-view-sub">Post a buyer spec. Certified lots hard-filter, then rank by landed cost, spec fit, confidence and distance.</div>
+          <div class="xc-view-sub">Post a buyer spec. Certified lots hard-filter, then rank by delivered cost, spec fit, confidence and distance.</div>
         </div>
         <span class="xc-sim-tag">Simulated data · live engine</span>
       </div>
@@ -86,9 +86,9 @@
             <input id="bTons" class="range-cyan" type="range" min="20" max="1200" step="20" value="300"></label>
           <label class="xc-field"><span>Delivery city</span>
             <select id="bCity" class="xc-input"></select></label>
-          <label class="xc-field"><span>Max price <em id="vPrice">$1,000</em> /t</span>
+          <label class="xc-field"><span>Max delivered price <em id="vPrice">$1,000</em> /t</span>
             <input id="bPrice" class="range-cyan" type="range" min="400" max="1400" step="10" value="1000"></label>
-          <div class="xc-weights">Ranking weights — spec fit 30% · landed cost 35% · confidence 20% · distance 15%</div>
+          <div class="xc-weights">Filters on delivered cost (list + freight). Ranking weights — spec fit 30% · delivered cost 35% · confidence 20% · distance 15%</div>
         </form>
         <div class="xc-results-wrap">
           <div id="matchSummary" class="xc-summary" aria-live="polite"></div>

@@ -1,5 +1,5 @@
 // NÜDO Exchange — light-mode workspace wiring (3 views + drawer). Simulated data.
-import { rankLots, FREIGHT_CONFIG } from './match.js';
+import { rankLots, buildCombinedOrder, FREIGHT_CONFIG } from './match.js';
 import { CITIES, CITIES_BY_ID, LOTS, DEFAULT_SPEC } from './exchange-data.js';
 import { postLead } from './lead.js';
 
@@ -99,6 +99,36 @@ function card(m, i, spec) {
     </div>
   </article>`;
 }
+// Combined-order card: shown only when no single lot covers the full tonnage.
+// Greedy fill from the best-ranked lots, with the tonnage-weighted delivered price.
+function comboCard(order, spec) {
+  const rows = order.parts.map((p) => {
+    const m = p.match;
+    return `<div class="xc-combo-row">
+      <span class="xc-combo-city">${esc(m.sellerCity.name)}, ${esc(m.sellerCity.country)}</span>
+      <span class="xc-combo-tons">${Math.round(p.tons).toLocaleString('en-US')} t</span>
+      <span class="xc-combo-price">${money(m.landedPerTon)}/t delivered</span>
+    </div>`;
+  }).join('');
+  return `<article class="xc-card xc-combo">
+    <div class="xc-combo-head">
+      <div>
+        <div class="xc-combo-title">Combined order</div>
+        <div class="xc-combo-sub">No single lot covers ${Math.round(spec.tons).toLocaleString('en-US')} t — the engine fills it from the best-ranked lots.</div>
+      </div>
+      <div class="xc-score"><span class="xc-score-n">${order.coveragePct}%</span><span class="xc-score-u">covered</span></div>
+    </div>
+    <div class="xc-combo-rows">${rows}</div>
+    <div class="xc-metrics">
+      <div><span>Lots combined</span><b>${order.parts.length}</b></div>
+      <div><span>Tonnage covered</span><b>${Math.round(order.coveredTons).toLocaleString('en-US')} / ${Math.round(spec.tons).toLocaleString('en-US')} t</b></div>
+      <div class="xc-landed"><span>Avg delivered cost</span><b>${money(order.avgDeliveredPerTon)}/t</b></div>
+    </div>
+    <button type="button" class="xc-card-cta xc-card-cta-primary" data-combo="1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Request combined quote</button>
+  </article>`;
+}
 function renderDemo() {
   const spec = readSpec(); currentSpec = spec;
   const buyerCity = CITIES_BY_ID[spec.cityId];
@@ -106,13 +136,22 @@ function renderDemo() {
   currentMatches = matches;
   const summary = $('#matchSummary'), results = $('#matchResults');
   if (!matches.length) {
-    summary.innerHTML = `<b>0</b> of ${LOTS.length} simulated lots meet this spec. Loosen a constraint — ${rejected.length ? 'raise max PVC/price or lower the minimum grade.' : ''}`;
-    results.innerHTML = `<div class="xc-empty">No qualifying supply. The engine hard-filtered every lot on your constraints.</div>`;
+    summary.innerHTML = `<b>0</b> of ${LOTS.length} simulated lots meet this spec. Loosen a constraint — ${rejected.length ? 'raise your max delivered price or lower the minimum grade.' : ''}`;
+    results.innerHTML = `<div class="xc-empty">No qualifying supply within your max delivered price. Loosen a constraint to see lots.</div>`;
     return;
   }
-  const sumHtml = `<b>${matches.length}</b> of ${LOTS.length} simulated lots match · ranked by landed cost, spec fit, confidence &amp; distance · delivery to <b>${esc(buyerCity.name)}</b>`;
+  const sumHtml = `<b>${matches.length}</b> of ${LOTS.length} simulated lots match · ranked by delivered cost, spec fit, confidence &amp; distance · delivery to <b>${esc(buyerCity.name)}</b>`;
   if (summary.innerHTML !== sumHtml) summary.innerHTML = sumHtml;
-  results.innerHTML = matches.map((m, i) => card(m, i, spec)).join('');
+  // If the best single lot can't fill the whole order, lead with a combined order.
+  const bestSingleCovers = matches[0].lot.tons >= spec.tons;
+  let html = '';
+  if (!bestSingleCovers) {
+    const order = buildCombinedOrder(matches, spec);
+    if (order.parts.length > 1) html += comboCard(order, spec);
+  }
+  html += matches.map((m, i) => card(m, i, spec)).join('');
+  html += `<p class="xc-protect">Planned buyer protection on NÜDO orders: certificate-backed spec, re-test at receiving, dispute resolution.</p>`;
+  results.innerHTML = html;
 }
 function initDemo() {
   if (!$('#specForm')) return;
@@ -130,9 +169,20 @@ function initDemo() {
   });
   $('#specForm').addEventListener('submit', (e) => e.preventDefault());
   $('#matchResults').addEventListener('click', (e) => {
+    const combo = e.target.closest('[data-combo]');
+    if (combo) { if (currentMatches[0]) openDrawer(currentMatches[0], currentSpec); return; }
     const btn = e.target.closest('[data-idx]'); if (!btn) return;
     const m = currentMatches[+btn.dataset.idx]; if (m) openDrawer(m, currentSpec);
   });
+  // Mobile: collapse the Buyer spec to a tap-to-open header so results show first.
+  const specForm = $('#specForm'), specHead = specForm && specForm.querySelector('.xc-spec-head');
+  if (specHead) {
+    const mq = matchMedia('(max-width: 760px)');
+    const applyCollapse = () => specForm.classList.toggle('xc-collapsed', mq.matches);
+    applyCollapse();
+    (mq.addEventListener ? mq.addEventListener('change', applyCollapse) : mq.addListener(applyCollapse));
+    specHead.addEventListener('click', () => specForm.classList.toggle('xc-collapsed'));
+  }
   syncLabels(); renderDemo();
 }
 

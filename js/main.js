@@ -43,9 +43,9 @@ async function mountHero() {
   const gl = $('#heroGL'), ov = $('#heroOverlay'), header = $('#top');
   const hud = { kgEl: $('#heroKg'), petEl: $('#heroPet'), batchEl: $('#heroBatch') };
   const ready = () => header && header.classList.add('hero-ready');
-  // Mobile: keep the static hero-poster image and skip WebGL entirely — no
-  // Three.js download, no render loop, so mobile stays fast (Lighthouse ≥ 85).
-  if (window.innerWidth < 760) return;
+  // The hero now renders on mobile too (as a block below the headline), but the
+  // WebGL path carries its own perf guards: capped DPR, fewer flakes, no shadows
+  // and it pauses when off-screen / tab hidden. The instant poster covers load.
   const supportsWebGL = (() => {
     try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); }
     catch (e) { return false; }
@@ -80,8 +80,12 @@ const COMPONENTS = {
 function initHardware() {
   const section = $('#hardware'), sticky = $('#hwSticky');
   if (!section || !sticky) return;
+  // Mobile (≤768px): the layers are shown pre-separated via CSS (--p fixed), so
+  // skip the scroll-linked separation entirely — only the tap isolation runs.
+  const mobile = matchMedia('(max-width: 768px)');
   // scroll-driven separation (--p ∈ 0..1)
   const onScroll = () => {
+    if (mobile.matches) return;
     const r = section.getBoundingClientRect(), tot = Math.max(1, r.height - window.innerHeight);
     let p = Math.min(1, Math.max(0, -r.top / tot));
     p = Math.min(1, Math.max(0, (p - 0.1) / 0.75));
