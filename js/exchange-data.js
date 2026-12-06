@@ -1,4 +1,4 @@
-// VERILOT Exchange — simulated data for the preview demo (not real inventory).
+// NÜDO Exchange — simulated data for the preview demo (not real inventory).
 // Deterministic: the lots are generated from a fixed seed so the demo and the
 // test suite always see the same values. Real industrial cities with lat/lng.
 

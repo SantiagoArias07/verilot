@@ -1,4 +1,4 @@
-// Shared canvas + animation utilities for the VERILOT landing.
+// Shared canvas + animation utilities for the NÜDO landing.
 // A single requestAnimationFrame loop drives every 2D canvas (hero fallback,
 // simulation streams, NIR waveform) so the page never runs competing loops.
 

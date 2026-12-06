@@ -1,4 +1,4 @@
-// VERILOT Exchange — matching engine (pure functions, no DOM, no data).
+// NÜDO Exchange — matching engine (pure functions, no DOM, no data).
 // Everything here is deterministic and side-effect free so a future backend
 // (Node / serverless / Postgres function) can reuse it unchanged. The browser
 // demo and the `node --test` suite both import these same functions.

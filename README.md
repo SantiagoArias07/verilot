@@ -1,7 +1,7 @@
-# VERILOT — Landing
+# NÜDO — Landing
 
 The trust layer for circular manufacturing. An investor-grade Deep Tech product page:
-Obsidian (`#08090C`) + Electric Cyan (`#00E5FF`), a cinematic WebGL hero (VERILOT M1
+Obsidian (`#08090C`) + Electric Cyan (`#00E5FF`), a cinematic WebGL hero (NÜDO M1
 optical-sorting module), a live split-screen batch simulation, a digital batch passport,
 a zero-CapEx recovery calculator and a global network map.
 
@@ -66,7 +66,7 @@ styles.css            Design tokens, component styles, responsive rules, animati
 map.html              Standalone global network map (embedded via <iframe>)
 js/
   main.js             Bootstrap: scroll choreography, state, CTA → modal wiring
-  hero3d.js           Cinematic WebGL hero (VERILOT M1), zero-latency first frame
+  hero3d.js           Cinematic WebGL hero (NÜDO M1), zero-latency first frame
   hero2d.js           2D canvas fallback when WebGL is unavailable
   sim.js              Live split-screen simulation + NIR waveform + digital passport
   calculator.js       Zero-CapEx recovery calculator with animated number roll-ups

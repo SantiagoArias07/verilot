@@ -84,17 +84,17 @@ export default async function handler(req, res) {
     ['Location', lead.location], ['Email', lead.email], ['Material', lead.material],
     ['Throughput', lead.throughput], ...extraPairs, ['IP', ip],
   ].filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:4px 10px"><b>${esc(k)}</b></td><td style="padding:4px 10px">${esc(v)}</td></tr>`).join('');
-  const html = `<h2 style="font-family:system-ui">New VERILOT lead</h2><table style="font-family:ui-monospace,monospace;border-collapse:collapse">${rows}</table>`;
+  const html = `<h2 style="font-family:system-ui">New NÜDO lead</h2><table style="font-family:ui-monospace,monospace;border-collapse:collapse">${rows}</table>`;
 
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: 'VERILOT <onboarding@resend.dev>',
+        from: 'NÜDO <onboarding@resend.dev>',
         to: [TO],
         reply_to: lead.email,
-        subject: `VERILOT lead · ${lead.company || lead.location || lead.name} (${lead.source})`,
+        subject: `NÜDO lead · ${lead.company || lead.location || lead.name} (${lead.source})`,
         html,
       }),
     });

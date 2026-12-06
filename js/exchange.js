@@ -1,4 +1,4 @@
-// VERILOT Exchange — light-mode workspace wiring (3 views + drawer). Simulated data.
+// NÜDO Exchange — light-mode workspace wiring (3 views + drawer). Simulated data.
 import { rankLots, FREIGHT_CONFIG } from './match.js';
 import { CITIES, CITIES_BY_ID, LOTS, DEFAULT_SPEC } from './exchange-data.js';
 import { postLead } from './lead.js';
@@ -59,15 +59,17 @@ function bar(label, v, weightPct) {
     <span class="xc-bar-t"><i style="width:${(v * 100).toFixed(0)}%"></i></span>
     <span class="xc-bar-v">${(v * 100).toFixed(0)}</span></div>`;
 }
-function card(m, i) {
+function card(m, i, spec) {
   const L = m.lot, pct = Math.round(m.total * 100);
+  const need = spec && spec.tons > 0 ? spec.tons : L.tons;
+  const coverage = Math.min(100, Math.round((m.qty / need) * 100));
   return `<article class="xc-card">
     <div class="xc-card-top">
       <div>
-        <div class="xc-card-city">${esc(m.sellerCity.name)}, ${esc(m.sellerCity.country)}</div>
+        <div class="xc-card-city">Verified seller · ${esc(m.sellerCity.name)}, ${esc(m.sellerCity.country)}</div>
         <div class="xc-card-tags">
           <span class="xc-pill xc-pill-${L.grade}">${L.polymer} · GRADE ${L.grade}</span>
-          <span class="xc-hash">${esc(L.hash)}</span>
+          <span class="xc-cov${coverage < 100 ? ' xc-cov-partial' : ''}">Covers ${coverage}% of need</span>
           <span>${Math.round(L.confidence * 100)}% confidence</span>
         </div>
       </div>
@@ -87,9 +89,14 @@ function card(m, i) {
       ${bar('Confidence', m.breakdown.confidence, 20)}
       ${bar('Distance', m.breakdown.distance, 15)}
     </div>
-    <button type="button" class="xc-card-cta" data-idx="${i}">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/></svg>
-      View Certificate &amp; Route</button>
+    <div class="xc-card-actions">
+      <button type="button" class="xc-card-cta xc-card-cta-primary" data-idx="${i}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        Request quote</button>
+      <button type="button" class="xc-card-cta" data-idx="${i}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/></svg>
+        Certificate &amp; route</button>
+    </div>
   </article>`;
 }
 function renderDemo() {
@@ -105,7 +112,7 @@ function renderDemo() {
   }
   const sumHtml = `<b>${matches.length}</b> of ${LOTS.length} simulated lots match · ranked by landed cost, spec fit, confidence &amp; distance · delivery to <b>${esc(buyerCity.name)}</b>`;
   if (summary.innerHTML !== sumHtml) summary.innerHTML = sumHtml;
-  results.innerHTML = matches.map((m, i) => card(m, i)).join('');
+  results.innerHTML = matches.map((m, i) => card(m, i, spec)).join('');
 }
 function initDemo() {
   if (!$('#specForm')) return;

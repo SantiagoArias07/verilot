@@ -1,5 +1,5 @@
 /* ============================================================
-   VERILOT — design system
+   NÜDO — design system
    Obsidian #08090C · Electric Cyan #00E5FF
    ============================================================ */
 :root {
@@ -460,6 +460,8 @@ body.exchange .range-cyan::-moz-range-thumb { background:#fff; border:2px solid 
 .xc-pill-B { color:#B45309; border-color:rgba(217,119,6,0.3); background:rgba(217,119,6,0.07); }
 .xc-pill-C { color:var(--xmuted); border-color:var(--xline2); background:#F1F5F9; }
 .xc-hash { font-family:'Geist Mono',monospace; color:var(--xfaint); }
+.xc-cov { font-family:'Geist Mono',monospace; font-size:10px; letter-spacing:0.03em; padding:3px 7px; border-radius:6px; border:1px solid rgba(5,150,105,0.3); color:var(--xemerald); background:rgba(5,150,105,0.08); white-space:nowrap; }
+.xc-cov-partial { color:#B45309; border-color:rgba(217,119,6,0.3); background:rgba(217,119,6,0.07); }
 .xc-score { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:62px; padding:7px 10px; border-radius:11px; background:linear-gradient(180deg,#0284C7,#0891B2); color:#fff; box-shadow:0 3px 10px rgba(2,132,199,0.25); flex:none; }
 .xc-score-n { font-size:24px; font-weight:700; line-height:1; letter-spacing:-0.02em; }
 .xc-score-u { font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:0.1em; text-transform:uppercase; opacity:.9; margin-top:2px; }
@@ -476,9 +478,13 @@ body.exchange .range-cyan::-moz-range-thumb { background:#fff; border:2px solid 
 .xc-bar-t { height:5px; border-radius:999px; background:#E2E8F0; overflow:hidden; }
 .xc-bar-t i { display:block; height:100%; background:var(--xacc); border-radius:999px; transition:width .35s cubic-bezier(.3,.7,.2,1); }
 .xc-bar-v { font-family:'Geist Mono',monospace; font-size:11px; color:var(--xink); text-align:right; font-variant-numeric:tabular-nums; }
-.xc-card-cta { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:11px; border:1px solid var(--xline2); border-radius:9px; background:#fff; color:var(--xink); font-family:inherit; font-size:13.5px; font-weight:500; cursor:pointer; transition:background .15s, border-color .15s, color .15s; }
+.xc-card-actions { display:flex; gap:9px; }
+.xc-card-cta { display:flex; align-items:center; justify-content:center; gap:8px; flex:1 1 0; padding:11px; border:1px solid var(--xline2); border-radius:9px; background:#fff; color:var(--xink); font-family:inherit; font-size:13.5px; font-weight:500; cursor:pointer; transition:background .15s, border-color .15s, color .15s; }
 .xc-card-cta:hover { background:#F1F5F9; border-color:var(--xacc); color:var(--xacc); }
 .xc-card-cta svg { width:15px; height:15px; }
+.xc-card-cta-primary { background:linear-gradient(180deg,#0284C7,#0891B2); border-color:transparent; color:#fff; box-shadow:0 3px 10px rgba(2,132,199,0.25); }
+.xc-card-cta-primary:hover { background:linear-gradient(180deg,#0369A1,#0E7490); border-color:transparent; color:#fff; }
+@media (max-width:520px){ .xc-card-actions { flex-direction:column; } }
 
 /* certificate & route drawer */
 .xc-drawer-root { position:fixed; inset:0; z-index:200; display:none; }

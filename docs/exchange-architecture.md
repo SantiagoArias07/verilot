@@ -1,11 +1,11 @@
-# VERILOT Exchange — Architecture (from v0 preview to production)
+# NÜDO Exchange — Architecture (from v0 preview to production)
 
 This document describes how the static **Exchange v0** preview (in `exchange/` +
 `js/match.js`, `js/exchange-data.js`) becomes a real product. The v0 goal is to
 validate the *matching model* and *demand* with zero backend. Everything below is
 the target for v1+, not what ships in the preview.
 
-The core idea: VERILOT already certifies a recycled-plastic batch at the source.
+The core idea: NÜDO already certifies a recycled-plastic batch at the source.
 The Exchange turns **every certificate into a listing**, lets **buyers post specs
 (RFQs)**, and **matches + prices the freight** so buyers compare *landed cost*, not
 sticker price. The matching logic in `js/match.js` is written as pure functions on
@@ -20,7 +20,7 @@ purpose so the production backend reuses it verbatim.
 | App | **Next.js (App Router) on Vercel** | Same host as the marketing site; SSR for the public `/verify/<hash>` pages (SEO + shareable), API routes for the engine. |
 | DB | **Supabase Postgres + PostGIS** | Relational integrity for deals; PostGIS for city/route geography and distance; Row-Level Security for multi-tenant access. |
 | Auth | **Supabase Auth** (email + SSO later) | Companies & users; RLS policies scope data per company. |
-| Matching | **`match.js` ported to a shared package** (`@verilot/match`) | One implementation used by the browser preview, API routes and background jobs. |
+| Matching | **`match.js` ported to a shared package** (`@nudo/match`) | One implementation used by the browser preview, API routes and background jobs. |
 | Payments | **Stripe Connect** (v2) | Marketplace payouts, escrow-style holds, platform fee on closed deals. |
 | Freight | Pluggable `FreightProvider` interface | v1 = the `match.js` estimate; v2 = real carrier/broker quotes. |
 | Jobs | Vercel Cron + Supabase Edge Functions | Re-rank open RFQs when new certificates land; expire stale quotes. |
@@ -36,7 +36,7 @@ Tables (PostGIS `geography(Point)` for locations). FKs omitted for brevity.
 
 - **companies** — `id, name, type[seller|buyer|both], country, verified_at`
 - **facilities** — `id, company_id, name, city, geo (Point), region`
-- **certificates** — the source of truth, emitted by a VERILOT module:
+- **certificates** — the source of truth, emitted by a NÜDO module:
   `id, hash (unique), facility_id, polymer, grade, confidence, net_mass_kg,
   pvc_ppm, moisture_pct, composition jsonb, evidence_uri, issued_at, lab_audit_ref`
 - **listings** — a certificate offered for sale (auto-created on certificate close):
@@ -114,7 +114,7 @@ it’s the trust primitive the whole Exchange rests on and is useful on its own.
 
 `js/match.js` is intentionally dependency-free and DOM-free:
 
-- Extract it to a workspace package `@verilot/match` (same file, add types).
+- Extract it to a workspace package `@nudo/match` (same file, add types).
 - Browser preview, Next.js API routes, and cron jobs all `import` it.
 - `node --test` (`test/match.test.js`) becomes the package's test suite and the
   contract the backend must honor; add property-based tests for scoring monotonicity.

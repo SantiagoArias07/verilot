@@ -1,4 +1,4 @@
-// Cinematic WebGL hero — the VERILOT M1 optical-sorting module over a running
+// Cinematic WebGL hero — the NÜDO M1 optical-sorting module over a running
 // conveyor of PET flake, with live computer-vision bounding boxes.
 //
 // Three.js is loaded from the local vendored copy via the page import map
@@ -65,7 +65,7 @@ export async function mountHero(gl, ov, o = {}) {
   const glowTex = (() => { const c = cnv(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
   // soft radial contact-shadow / ambient-occlusion blob
   const aoTex = (() => { const c = cnv(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,0.6)'); g.addColorStop(.55, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
-  const textTex = (() => { const c = cnv(1024, 128), x = c.getContext('2d'); x.fillStyle = '#fff'; x.font = '600 64px Geist, "Helvetica Neue", Arial, sans-serif'; x.textBaseline = 'middle'; let px = 8; for (const ch of 'VERILOT   M1') { x.fillText(ch, px, 66); px += x.measureText(ch).width + 18; } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; })();
+  const textTex = (() => { const c = cnv(1024, 128), x = c.getContext('2d'); x.fillStyle = '#fff'; x.font = '600 64px Geist, "Helvetica Neue", Arial, sans-serif'; x.textBaseline = 'middle'; let px = 8; for (const ch of 'NÜDO   M1') { x.fillText(ch, px, 66); px += x.measureText(ch).width + 18; } const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; })();
 
   // materials
   const anod = new T.MeshPhysicalMaterial({ color: 0x4e555e, metalness: 1, roughness: .62, roughnessMap: brT, bumpMap: brT, bumpScale: .12, anisotropy: .6, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: 1.15 });
@@ -101,7 +101,7 @@ export async function mountHero(gl, ov, o = {}) {
   const beam = new T.Mesh(new T.BoxGeometry(.12, .1, 1.86), coat); beam.position.set(0, 1.42, 0); beam.castShadow = true; scene.add(beam);
   for (const z of [-.5, .5]) { const h = new T.Mesh(new T.BoxGeometry(.05, .14, .05), alu); h.position.set(0, 1.31, z); scene.add(h); }
 
-  // VERILOT M1 housing
+  // NÜDO M1 housing
   const mod = new T.Group(); mod.position.set(0, 1.0, 0); scene.add(mod);
   const prof = new T.Shape(); prof.moveTo(-.42, .22); prof.lineTo(.42, .22); prof.lineTo(.42, -.22); prof.lineTo(-.2, -.22); prof.lineTo(-.42, -.02); prof.closePath();
   const hg = new T.ExtrudeGeometry(prof, { depth: 1.42, bevelEnabled: true, bevelThickness: .018, bevelSize: .018, bevelSegments: 3, curveSegments: 1 }); hg.translate(0, 0, -.71);
