@@ -44,7 +44,7 @@ export function initSimulation(els, opts = {}) {
     if (els.ppPet) els.ppPet.textContent = P.pet;
     if (els.ppBar) { els.ppBar.style.width = P.w; els.ppBar.style.background = P.col; }
     if (els.ppConf) els.ppConf.textContent = P.conf;
-    const h = await sha(`VERILOT|0402|PET:${P.pet}|conf:${P.conf}|GRADE:${g}|t:${Math.floor(performance.now())}`);
+    const h = await sha(`NÜDO|0402|PET:${P.pet}|conf:${P.conf}|GRADE:${g}|t:${Math.floor(performance.now())}`);
     if (token !== renderSeq) return; // a newer render superseded this one
     if (els.ppHash) els.ppHash.textContent = h;
     drawQR(els.qrSmall, SEED[g], '#08090C', '#EEF1F5');

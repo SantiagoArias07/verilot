@@ -1,4 +1,4 @@
-// VERILOT landing — bootstrap & choreography.
+// NÜDO landing — bootstrap & choreography.
 // Mounts the hero (WebGL with a 2D fallback), drives scroll-linked motion
 // (exploded view, problem timeline, pipeline pulse, section reveals) and wires
 // the interactive widgets (simulation, calculator, certificate, modal).
@@ -57,7 +57,7 @@ async function mountHero() {
       await m.mountHero(gl, ov, { accent: '#00E5FF', speed: 1, static: reduced, ...hud, onReady: ready });
       return;
     } catch (e) {
-      console.warn('[verilot] 3D hero unavailable, using 2D fallback:', e);
+      console.warn('[nudo] 3D hero unavailable, using 2D fallback:', e);
     }
   }
   // 2D fallback paints into the overlay canvas; hide the empty WebGL canvas so

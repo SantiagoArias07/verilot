@@ -1,5 +1,5 @@
 // 2D canvas hero — the graceful fallback when WebGL / Three.js is unavailable.
-// Renders the VERILOT M1 module over a moving conveyor of PET flake with live
+// Renders the NÜDO M1 module over a moving conveyor of PET flake with live
 // computer-vision bounding boxes. Ported from the original prototype.
 import { ACC, AMB, RED, NAMES, hexA, fit, shape, drawFlake, bracket, poly, addFrame } from './util.js';
 
@@ -87,7 +87,7 @@ export function mountHero2D(canvas, o = {}) {
     ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = hexA(A, 0.7); ctx.beginPath(); ctx.arc(L + mw * 0.4 - mh * 0.07, T + mh * 0.5, 2, 0, 7); ctx.fill();
     ctx.save(); ctx.shadowColor = A; ctx.shadowBlur = 20; ctx.fillStyle = A; ctx.fillRect(mx - mw * 0.3, mb - 3, mw * 0.6, 3); ctx.restore();
-    ctx.fillStyle = '#8B93A1'; ctx.font = '600 ' + Math.max(9, Math.round(mw * 0.036)) + 'px "Geist Mono", monospace'; ctx.fillText('VERILOT  M1', L + 14, T + 20);
+    ctx.fillStyle = '#8B93A1'; ctx.font = '600 ' + Math.max(9, Math.round(mw * 0.036)) + 'px "Geist Mono", monospace'; ctx.fillText('NÜDO  M1', L + 14, T + 20);
     ctx.fillStyle = A; ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 0.006); ctx.beginPath(); ctx.arc(L + mw - 16, T + 16, 3, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
     gr = ctx.createRadialGradient(w * 0.6, h * 0.55, h * 0.3, w * 0.6, h * 0.55, w * 0.8); gr.addColorStop(0, 'rgba(8,9,12,0)'); gr.addColorStop(1, 'rgba(8,9,12,.75)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
     jit += dt;

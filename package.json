@@ -1,8 +1,8 @@
 {
-  "name": "verilot-landing",
+  "name": "nudo-landing",
   "version": "1.0.0",
   "private": true,
-  "description": "VERILOT — The trust layer for circular manufacturing. Investor-grade Deep Tech landing page.",
+  "description": "NÜDO — The trust layer for circular manufacturing. Investor-grade Deep Tech landing page.",
   "type": "module",
   "scripts": {
     "dev": "npx --yes serve . -l 3000",
